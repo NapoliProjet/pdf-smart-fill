@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PDF Smart Fill — Scan &amp; Remplissage PDF</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <polyline points="14 2 14 8 20 8"/>
+            <path d="M9 15l2 2 4-4"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-title">PDF Smart Fill</span>
+          <span class="brand-sub">Scan &amp; Remplissage Gras — Zero altération</span>
+        </div>
+      </div>
+
+      <div id="fileBadge" class="file-badge hidden">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+          <polyline points="14 2 14 8 20 8"/>
+        </svg>
+        <span id="fileNameLabel">document.pdf</span>
+        <span id="pageCountPill" class="pill">0 p.</span>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="btnTheme" class="btn btn-ghost btn-icon" title="Changer le thème (Clair / Sombre)" aria-label="Changer le thème">
+          <svg id="iconMoon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+          <svg id="iconSun" class="hidden" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="5"/>
+            <line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+            <line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+          </svg>
+        </button>
+
+        <div id="workspaceHeaderActions" class="hidden action-row">
+          <button id="btnNewPdf" class="btn btn-secondary" title="Ouvrir un autre PDF">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="17 8 12 3 7 8"/>
+              <line x1="12" y1="3" x2="12" y2="15"/>
+            </svg>
+            <span>Changer PDF</span>
+          </button>
+
+          <button id="btnSaveDraft" class="btn btn-secondary" title="Exporter le brouillon JSON">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+              <polyline points="17 21 17 13 7 13 7 21"/>
+              <polyline points="7 3 7 8 15 8"/>
+            </svg>
+            <span class="hide-sm">Brouillon</span>
+          </button>
+
+          <button id="btnExportHeader" class="btn btn-primary" title="Télécharger le PDF rempli (Ctrl+S)">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="7 10 12 15 17 10"/>
+              <line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+            <span>Enregistrer PDF</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Hidden File Inputs -->
+    <input id="fileInput" type="file" accept="application/pdf,.pdf" class="hidden" />
+    <input id="draftInput" type="file" accept="application/json,.json" class="hidden" />
+    <input id="sigImageInput" type="file" accept="image/png,image/jpeg,image/webp" class="hidden" />
+
+    <!-- Welcome / Dropzone Screen -->
+    <main id="welcomeView" class="welcome-view">
+      <div class="welcome-card">
+        <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="Déposer un fichier PDF ici">
+          <div class="drop-icon">
+            <svg viewBox="0 0 24 24" width="44" height="44" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+              <polyline points="14 2 14 8 20 8"/>
+              <line x1="12" y1="18" x2="12" y2="12"/>
+              <polyline points="9 15 12 12 15 15"/>
+            </svg>
+          </div>
+          <h1>Déposez votre PDF ici</h1>
+          <p class="drop-lead">
+            Détection automatique des champs vides, lignes <code>____</code>, cases et formulaires.<br />
+            Remplissage net en <strong>gras</strong> sans modifier le design original du PDF.
+          </p>
+          <div class="drop-buttons">
+            <button id="btnPickPdf" type="button" class="btn btn-primary btn-lg">
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="17 8 12 3 7 8"/>
+                <line x1="12" y1="3" x2="12" y2="15"/>
+              </svg>
+              <span>Choisir un fichier PDF</span>
+            </button>
+            <button id="btnLoadSample" type="button" class="btn btn-secondary btn-lg">
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2">
+                <polygon points="5 3 19 12 5 21 5 3"/>
+              </svg>
+              <span>Tester avec un exemple</span>
+            </button>
+          </div>
+          <span class="drop-hint">100% local &amp; sécurisé — vos PDF ne quittent jamais votre PC</span>
+        </div>
+
+        <div class="steps-grid">
+          <div class="step-item">
+            <span class="step-num">1</span>
+            <div>
+              <strong>Importez le formulaire</strong>
+              <p>AcroForm, PDF Word, devis, délégation d’assurance ou PDF scanné.</p>
+            </div>
+          </div>
+          <div class="step-item">
+            <span class="step-num">2</span>
+            <div>
+              <strong>Scan &amp; Remplissage</strong>
+              <p>Les champs vides apparaissent dans la liste. Remplissez et ajustez si besoin.</p>
+            </div>
+          </div>
+          <div class="step-item">
+            <span class="step-num">3</span>
+            <div>
+              <strong>Exportation fidèle</strong>
+              <p>Texte <strong>gras et clair</strong> incrusté sur le PDF original intact.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Main Editor Workspace -->
+    <div id="workspaceView" class="workspace hidden">
+      <!-- Tool Strip -->
+      <div class="toolbar">
+        <div class="tool-group" role="group" aria-label="Outils">
+          <button id="modeSelect" class="tool-btn active" data-mode="select" title="Sélectionner, déplacer ou redimensionner">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M3 3l7.07 16.97 2.51-7.39 7.39-2.51L3 3z"/>
+            </svg>
+            <span>Sélection</span>
+          </button>
+          <button id="modeText" class="tool-btn" data-mode="text" title="Cliquer sur le PDF pour ajouter un champ texte">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="4 7 4 4 20 4 20 7"/>
+              <line x1="9" y1="20" x2="15" y2="20"/>
+              <line x1="12" y1="4" x2="12" y2="20"/>
+            </svg>
+            <span>+ Texte</span>
+          </button>
+          <button id="modeCheck" class="tool-btn" data-mode="checkbox" title="Cliquer sur le PDF pour ajouter une coche ✓">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="9 11 12 14 22 4"/>
+              <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+            </svg>
+            <span>✓ Coche</span>
+          </button>
+          <button id="modeSignature" class="tool-btn" data-mode="signature" title="Dessiner ou importer une signature / cachet">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 19l7-7 3 3-7 7-3-3z"/>
+              <path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/>
+              <path d="M2 2l7.586 7.586"/>
+            </svg>
+            <span>Signature</span>
+          </button>
+          <button id="btnEditExisting" class="tool-btn tool-edit-existing" title="Afficher, modifier et déplacer les textes déjà écrits et les sous-titres du PDF (E)">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+              <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+            </svg>
+            <span>Modifier texte PDF</span>
+          </button>
+        </div>
+
+        <div class="tool-sep"></div>
+
+        <!-- Typography -->
+        <div class="tool-group" role="group" aria-label="Style du texte">
+          <button id="btnGlobalBold" class="tool-btn active" title="Activer/désactiver le texte GRAS par défaut">
+            <strong style="font-size:14px;">B</strong>
+            <span>Gras</span>
+          </button>
+          <select id="selFontFamily" class="tool-select" title="Police d'écriture">
+            <option value="helvetica">Helvetica (Moderne)</option>
+            <option value="times">Times (Officiel)</option>
+            <option value="courier">Courier (Codes/RIB)</option>
+          </select>
+          <div class="color-swatches" title="Couleur de l'encre">
+            <button class="swatch active" data-color="#000000" style="background:#000000" title="Noir profond"></button>
+            <button class="swatch" data-color="#0b2545" style="background:#0b2545" title="Bleu marine"></button>
+            <button class="swatch" data-color="#0038a8" style="background:#0038a8" title="Bleu stylo"></button>
+          </div>
+          <label class="toggle-chip" title="Fixer définitivement les champs de formulaire dans le PDF exporté">
+            <input id="chkFlatten" type="checkbox" checked />
+            <span>Aplatir</span>
+          </label>
+        </div>
+
+        <div class="tool-sep"></div>
+
+        <!-- Scan Controls -->
+        <div class="tool-group">
+          <select id="selSensitivity" class="tool-select" title="Sensibilité du scan automatique">
+            <option value="low">Scan : Doux</option>
+            <option value="normal" selected>Scan : Normal</option>
+            <option value="high">Scan : Sensible</option>
+          </select>
+          <button id="btnRescan" class="tool-btn" title="Relancer le scan des champs vides">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="23 4 23 10 17 10"/>
+              <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+            </svg>
+            <span>Re-scanner</span>
+          </button>
+        </div>
+
+        <div class="toolbar-spacer"></div>
+
+        <!-- Zoom & Page Nav -->
+        <div class="tool-group">
+          <button id="btnZoomOut" class="tool-btn tool-icon" title="Zoom -">−</button>
+          <span id="zoomLabel" class="zoom-label">100%</span>
+          <button id="btnZoomIn" class="tool-btn tool-icon" title="Zoom +">+</button>
+          <button id="btnZoomFit" class="tool-btn" title="Ajuster à la largeur">Ajuster</button>
+        </div>
+      </div>
+
+      <!-- Mode Banner (shown when adding text/check/signature) -->
+      <div id="modeBanner" class="mode-banner hidden">
+        <span id="modeBannerText">Cliquez sur le PDF pour placer le champ</span>
+        <button id="btnCancelMode" class="btn btn-xs btn-secondary">Annuler (Échap)</button>
+      </div>
+
+      <!-- Split Body -->
+      <div class="workspace-body">
+        <!-- Left Sidebar: Detected Fields -->
+        <aside class="sidebar">
+          <div class="sidebar-header">
+            <div class="sidebar-title-row">
+              <h2>Champs détectés</h2>
+              <span id="progressText" class="progress-badge">0 / 0 remplis</span>
+            </div>
+            <div class="progress-track">
+              <div id="progressFill" class="progress-fill" style="width: 0%"></div>
+            </div>
+            <div id="scanStats" class="scan-stats"></div>
+            <div class="filter-row">
+              <input id="fieldSearch" type="search" class="search-input" placeholder="Rechercher un champ..." />
+            </div>
+            <div class="tabs-row">
+              <button class="tab-btn active" data-filter="fields">Champs</button>
+              <button class="tab-btn" data-filter="empty">Vides</button>
+              <button class="tab-btn" data-filter="filled">Remplis</button>
+              <button class="tab-btn" data-filter="existing">Textes</button>
+              <button class="tab-btn" data-filter="subtitle">Sous-titres</button>
+              <button id="btnLoadDraft" class="tab-link" title="Charger un brouillon JSON">JSON</button>
+              <button id="btnClearValues" class="tab-link danger" title="Effacer toutes les valeurs saisies">Vider</button>
+            </div>
+          </div>
+
+          <div id="fieldsList" class="fields-list">
+            <!-- Populated dynamically -->
+          </div>
+
+          <div class="sidebar-footer">
+            <button id="btnExportSidebar" class="btn btn-primary btn-block btn-lg">
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="7 10 12 15 17 10"/>
+                <line x1="12" y1="15" x2="12" y2="3"/>
+              </svg>
+              <span>Enregistrer le PDF rempli</span>
+            </button>
+            <div class="footer-hint">
+              Astuce : glissez un champ sur le PDF ou utilisez les flèches <code>↑↓←→</code> pour ajuster.
+            </div>
+          </div>
+        </aside>
+
+        <!-- Right Viewer: PDF Pages -->
+        <section id="viewerContainer" class="viewer">
+          <div id="pagesWrapper" class="pages-wrapper">
+            <!-- Rendered PDF pages + interactive overlays -->
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- Scanning / Exporting Overlay -->
+    <div id="loadingOverlay" class="loading-overlay hidden">
+      <div class="loading-card">
+        <div class="spinner"></div>
+        <h3 id="loadingTitle">Scan du PDF en cours...</h3>
+        <p id="loadingSub">Analyse des formulaires, lignes et cases vides</p>
+      </div>
+    </div>
+
+    <!-- Signature / Stamp Modal -->
+    <div id="sigModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="sigModalTitle">
+      <div class="modal-backdrop" data-close-sig></div>
+      <div class="modal-card">
+        <div class="modal-header">
+          <h3 id="sigModalTitle">Ajouter une signature ou un cachet</h3>
+          <button class="btn btn-ghost btn-icon" data-close-sig aria-label="Fermer">✕</button>
+        </div>
+        <div class="modal-body">
+          <div class="sig-tabs">
+            <button id="sigTabDraw" class="sig-tab active" type="button">Dessiner</button>
+            <button id="sigTabUpload" class="sig-tab" type="button">Importer image (PNG/JPG)</button>
+          </div>
+
+          <div id="sigDrawPane">
+            <div class="sig-pad-wrap">
+              <canvas id="sigCanvas" width="520" height="200"></canvas>
+              <span class="sig-baseline-hint">Signez ici</span>
+            </div>
+            <div class="sig-controls">
+              <div class="color-swatches">
+                <button class="swatch sig-color active" data-sig-color="#0b2545" style="background:#0b2545" title="Bleu marine"></button>
+                <button class="swatch sig-color" data-sig-color="#000000" style="background:#000000" title="Noir"></button>
+                <button class="swatch sig-color" data-sig-color="#0038a8" style="background:#0038a8" title="Bleu stylo"></button>
+              </div>
+              <button id="btnSigClear" class="btn btn-secondary btn-xs" type="button">Effacer</button>
+            </div>
+          </div>
+
+          <div id="sigUploadPane" class="hidden">
+            <div class="sig-upload-box">
+              <button id="btnSigPickImage" type="button" class="btn btn-secondary">Choisir une image de signature / cachet</button>
+              <label class="toggle-chip">
+                <input id="chkRemoveWhiteBg" type="checkbox" checked />
+                <span>Rendre le fond blanc transparent</span>
+              </label>
+              <div id="sigUploadPreview" class="sig-upload-preview hidden">
+                <img id="sigPreviewImg" alt="Aperçu signature" />
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" type="button" data-close-sig>Annuler</button>
+          <button id="btnSigConfirm" class="btn btn-primary" type="button">Utiliser cette signature</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toastContainer" class="toast-container"></div>
+  </div>
+
+  <!-- Local Offline Libraries -->
+  <script src="lib/pdf.min.js"></script>
+  <script src="lib/pdf-lib.min.js"></script>
+  <script src="scanner.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
